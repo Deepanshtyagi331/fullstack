@@ -73,7 +73,10 @@ async function addHolder() {
 }
 
 async function issue() {
-  await api("issue", { amount: Number(issueAmountInput.value) || 0 });
+  const result = await api("issue", { amount: Number(issueAmountInput.value) || 0 });
+  if (result && result.ok === false) {
+    alert(result.error);
+  }
   refresh();
 }
 
