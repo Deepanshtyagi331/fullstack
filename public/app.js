@@ -9,6 +9,7 @@ const poolLine = document.getElementById("pool");
 const issueAmountInput = document.getElementById("issue-amount");
 const lookupIdInput = document.getElementById("lookup-id");
 const lookupResult = document.getElementById("lookup-result");
+const redeemAmountInput = document.getElementById("redeem-amount");
 const rowsEl = document.getElementById("rows");
 
 let statusFilter = "all";
@@ -24,9 +25,8 @@ async function api(action, payload) {
 }
 
 async function refresh() {
-  const pool = await api("remaining", { holder: "pool" });
-  // PROBLEM 2
-  poolLine.textContent = String(pool);
+  const poolData = await api("pool");
+  poolLine.textContent = String(poolData && poolData.pool != null ? poolData.pool : 0);
   rows = await api("list");
   render();
 }
@@ -75,10 +75,10 @@ async function issue() {
 }
 
 async function onRedeem(id) {
-  try {
-    await api("redeem", { holder: id, amount: 10 });
-    // PROBLEM 2
-  } catch (_error) {}
+  const result = await api("redeem", { holder: id, amount: Number(redeemAmountInput.value) });
+  if (result && result.ok === false) {
+    alert(result.error);
+  }
   refresh();
 }
 
