@@ -1,5 +1,4 @@
 const SESSION_KEY = "desk.issuer";
-// PROBLEM 1
 
 const issuerInput = document.getElementById("issuer");
 const holderIdInput = document.getElementById("holder-id");
@@ -52,18 +51,21 @@ function render() {
 }
 
 function saveIssuer() {
-  localStorage.setItem(SESSION_KEY, issuerInput.value);
+  sessionStorage.setItem(SESSION_KEY, issuerInput.value);
 }
 
 async function addHolder() {
-  await api("add", {
-    // PROBLEM 1
-    caller: issuerInput.value || "ops",
+  const result = await api("add", {
+    token: issuerInput.value,
     holder: holderIdInput.value,
     allocation: Number(allocationInput.value) || 100,
     label: labelInput.value,
     status: statusInput.value,
   });
+  if (result && result.ok === false) {
+    alert(result.error);
+    return;
+  }
   refresh();
 }
 
@@ -85,7 +87,7 @@ async function lookup() {
   lookupResult.textContent = "remaining=" + value;
 }
 
-issuerInput.value = localStorage.getItem(SESSION_KEY) || "ops";
+issuerInput.value = sessionStorage.getItem(SESSION_KEY) || "";
 
 document.getElementById("save-issuer").addEventListener("click", saveIssuer);
 document.getElementById("add").addEventListener("click", addHolder);

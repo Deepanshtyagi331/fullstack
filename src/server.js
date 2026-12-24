@@ -4,6 +4,7 @@ const path = require("path");
 const { Registry } = require("./registry");
 
 const registry = new Registry("ops");
+const ISSUER_TOKEN = process.env.DESK_TOKEN || "dev-desk-token";
 const publicDir = path.join(__dirname, "..", "public");
 
 const types = {
@@ -25,10 +26,11 @@ function handle(action, payload) {
   payload = payload || {};
 
   if (action === "add") {
-    const caller = payload.caller || "ops";
-    // PROBLEM 1
+    if (payload.token !== ISSUER_TOKEN) {
+      return { ok: false, error: "issuer token required" };
+    }
     return registry.addHolder(
-      caller,
+      registry.issuer,
       payload.holder,
       toNumber(payload.allocation ?? 100),
       payload.label || "",

@@ -30,7 +30,12 @@ class Registry {
   }
 
   addHolder(caller, holderId, allocation = 100, label = "", status = "eligible") {
-    // PROBLEM 1
+    if (caller !== this.issuer) {
+      return { ok: false, error: "caller is not the issuer" };
+    }
+    if (!holderId || !String(holderId).trim()) {
+      return { ok: false, error: "holder id required" };
+    }
     holders.push({
       id: holderId,
       remaining: allocation,
@@ -38,7 +43,7 @@ class Registry {
       status: status || "eligible",
     });
     console.log("added " + holderId + " by " + caller);
-    return true;
+    return { ok: true };
   }
 
   issue(amount) {
