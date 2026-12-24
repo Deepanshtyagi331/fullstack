@@ -59,7 +59,6 @@ function handle(action, payload) {
 
   if (action === "remaining") {
     return registry.remaining(payload.holder);
-    // PROBLEM 3
   }
 
   if (action === "list") {

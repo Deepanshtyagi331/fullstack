@@ -1,30 +1,27 @@
-const holders = [];
-// PROBLEM 3
-
-function findHolder(holderId) {
-  for (const row of holders) {
-    if (row.id === holderId || String(row.id).toLowerCase() === String(holderId).toLowerCase()) {
-      return row;
-    }
-  }
-  return null;
-}
-
 class Registry {
   constructor(issuer = "admin") {
     this.issuer = issuer;
     this.pool = 0;
+    this.holders = [];
+  }
+
+  findHolder(holderId) {
+    for (const row of this.holders) {
+      if (row.id === holderId || String(row.id).toLowerCase() === String(holderId).toLowerCase()) {
+        return row;
+      }
+    }
+    return null;
   }
 
   getHolders() {
-    return holders;
+    return this.holders;
   }
 
   remaining(holderId) {
-    const row = findHolder(holderId);
+    const row = this.findHolder(holderId);
     if (!row) {
-      return 0;
-      // PROBLEM 3
+      return null;
     }
     return row.remaining;
   }
@@ -36,7 +33,7 @@ class Registry {
     if (!holderId || !String(holderId).trim()) {
       return { ok: false, error: "holder id required" };
     }
-    holders.push({
+    this.holders.push({
       id: holderId,
       remaining: allocation,
       label: label || holderId,
@@ -58,7 +55,7 @@ class Registry {
     if (!Number.isFinite(amount) || amount <= 0) {
       return { ok: false, error: "amount must be greater than 0" };
     }
-    const row = findHolder(holderId);
+    const row = this.findHolder(holderId);
     if (!row) {
       return { ok: false, error: "unknown holder" };
     }
@@ -71,4 +68,4 @@ class Registry {
   }
 }
 
-module.exports = { Registry, findHolder };
+module.exports = { Registry };
